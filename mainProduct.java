@@ -23,7 +23,7 @@ public class mainProduct{
 
                 String pID = st.nextToken();
                 String pName = st.nextToken();
-                char pCode = st.nextToken().charAt(0);
+                String pCode = st.nextToken();
                 double pPrice = Double.parseDouble(st.nextToken());
                 int pQty = Integer.parseInt(st.nextToken());
 
