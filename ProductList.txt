@@ -1,0 +1,20 @@
+PRD101;Wireless Ergonomic Mouse;ELEC;29.99;150
+PRD102;Mechanical Gaming Keyboard;ELEC;89.50;75
+PRD103;27-Inch 4K UHD Monitor;ELEC;349.00;30
+PRD104;USB-C Multiport Hub;ELEC;45.00;210
+PRD105;Noise Cancelling Headphones;AUDI;199.99;60
+PRD106;Bluetooth Portable Speaker;AUDI;59.95;115
+PRD107;Ergonomic Mesh Office Chair;FURN;249.00;20
+PRD108;Adjustable Standing Desk;FURN;499.99;12
+PRD109;LED Desk Lamp with Wireless Charger;HOME;34.50;95
+PRD110;Stainless Steel Insulated Tumbler;KITC;24.99;300
+PRD111;Programmable Drip Coffee Maker;KITC;79.00;45
+PRD112;Cotton Crewneck T-Shirt;APRL;19.99;400
+PRD113;Waterproof Running Jacket;APRL;85.00;80
+PRD114;Yoga Mat Non-Slip 6mm;SPRT;28.50;130
+PRD115;Adjustable Dumbbell Set;SPRT;149.99;25
+PRD116;Laptop Backpack 15.6 Inch;ACCS;54.99;110
+PRD117;1TB Portable External SSD;STOR;109.99;90
+PRD118;Smart Wi-Fi LED Bulb 4-Pack;SMRT;32.00;180
+PRD119;HD Webcam with Built-in Mic;ELEC;64.95;65
+PRD120;Ceramic Non-Stick Frying Pan;KITC;42.00;50
