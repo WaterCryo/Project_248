@@ -47,6 +47,10 @@ public class Product{
     public double getUnitPrice(){return unitPrice;}
     public int getQtyOnHand(){return qtyOnHand;}
 
+    public double calcProductPrice(){
+        return qtyOnHand*unitPrice;
+    }
+
     public String toString(){
         return "Product ID: " + productID +
                 "\nProduct Name: " + productName +
