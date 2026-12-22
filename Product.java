@@ -47,6 +47,18 @@ public class Product{
     public double getUnitPrice(){return unitPrice;}
     public int getQtyOnHand(){return qtyOnHand;}
 
+    public String getStockStatus(int threshold) {
+        if (qtyOnHand == 0) {
+            return "OUT OF STOCK";
+        } else if (qtyOnHand < threshold) {
+            return  "LOW STOCK";
+        } return "OK";
+    }
+
+    public boolean isLowStock(int threshold) {
+        return qtyOnHand < threshold;
+    }
+
     public double calcProductPrice(){
         return qtyOnHand*unitPrice;
     }

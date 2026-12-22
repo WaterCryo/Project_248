@@ -9,7 +9,9 @@
 
 import java.util.*;
 import java.io.*;
+import java.text.*;
 public class mainProduct{
+    private static String divider = "=====================================================================================================";
     public static void main(String[] args){
         Scanner sc = new Scanner(System.in);
         LinkedList<Product> productLL = new LinkedList<Product>();
@@ -25,7 +27,7 @@ public class mainProduct{
         } catch (IOException e) {
             System.out.println("Error closing file: " + e.getMessage());
         }
-
+ 
         if (!fileExists) {
             System.out.println("Creating new data file");
             addProduct(productQ, sc);
@@ -52,11 +54,12 @@ public class mainProduct{
         
         
         
+        
 
         // Display details
-        displayProduct(productLL);
+        // displayProduct(productLL);
         System.out.println(productCount);
-        
+        displayReport(productLL);
 
         /*try {
             writeDataFile(productLL);
@@ -72,9 +75,9 @@ public class mainProduct{
         }
     }
     static void displayProduct(LinkedList<Product> productLL){
-        System.out.println("====================================================================================================");
+        System.out.println(divider);
         System.out.printf("%-12s | %-36s | %-15s | %-12s | %-10s\n", "Product ID", "Product Name", "Category Code", "Price (RM)", "Quantity");
-        System.out.println("====================================================================================================");
+        System.out.println(divider);
         
         LinkedList<Product> copyLL = copyLinkedList(productLL);
         while (copyLL.peekFirst() != null) {
@@ -86,7 +89,48 @@ public class mainProduct{
                 p.getUnitPrice(), 
                 p.getQtyOnHand());
         }
-        System.out.println("====================================================================================================");
+        System.out.println(divider);
+    }
+    static void displayReport(LinkedList<Product> productLL){
+        DecimalFormat df = new DecimalFormat("#,##0.00");
+        LinkedList<Product> copyLL = copyLinkedList(productLL);
+        LinkedList<Product> lowStockLL = new LinkedList<Product>();
+
+        int lowStockThreshold = 50;
+        double totalInventoryValue = 0;
+        
+        System.out.println("=====================================================================================================");
+        System.out.printf("%-12s | %-36s | %8s | %24s | %-10s\n", "Product ID", "Product Name", "Stock", "Total Product Price (RM)", "Status");
+        System.out.println("=====================================================================================================");
+        
+        while (copyLL.peekFirst() != null){
+            Product p = copyLL.removeFirst();
+            double price = p.calcProductPrice();
+            totalInventoryValue += price;
+            String status = p.getStockStatus(lowStockThreshold);
+            
+            System.out.printf("%-12s | %-36s | %8d | %24s | %-10s\n",
+                p.getProductID(), 
+                p.getProductName(), 
+                p.getQtyOnHand(),
+                df.format(price),
+                status);
+            
+            if (p.isLowStock(lowStockThreshold)) {
+                lowStockLL.addLast(p);
+            }
+        }
+        System.out.println("=====================================================================================================");
+        System.out.printf("Total Inventory Value                                          | %24s |\n", "RM" + df.format(totalInventoryValue));
+        System.out.println("=====================================================================================================");
+
+        if (!lowStockLL.isEmpty()) {
+            System.out.println("\nLOW-STOCK ALERT (Below " + lowStockThreshold + " units):");
+            while (!lowStockLL.isEmpty()) {
+                Product p = lowStockLL.removeFirst();
+                System.out.printf("- %-8s | %-36s (Remaining: %d)\n", p.getProductID(), p.getProductName(), p.getQtyOnHand());
+            }
+        }
     }
     static LinkedList<Product> copyLinkedList(LinkedList<Product> productLL) {
         LinkedList<Product> tempLL = new LinkedList<Product>();
