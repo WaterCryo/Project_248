@@ -11,6 +11,7 @@ import java.util.*;
 import java.io.*;
 public class mainProduct{
     public static void main(String[] args){
+        Scanner sc = new Scanner(System.in);
         LinkedList<Product> productLL = new LinkedList<Product>();
         Queue<Product> productQ = new LinkedList<Product>();
         int productCount = 0;
@@ -27,9 +28,12 @@ public class mainProduct{
 
         if (!fileExists) {
             System.out.println("Creating new data file");
+            addProduct(productQ, sc);
+            dequeueIncomingProduct(productLL, productQ);
+            System.out.println("Products has been inserted!");
         } else {
             try {
-                productCount = readDataFile(productLL, productCount);
+                readDataFile(productLL);
                 System.out.println("Succesfully read data file");
             } catch (Exception e) {
                 System.out.println("Error reading data file: " + e.getMessage());
@@ -37,60 +41,112 @@ public class mainProduct{
             }
         }
         
+        displayProduct(productLL);
+        
+        System.out.print("Enter new product? (Yes/No): ");
+        String option = sc.nextLine();
+        if(option.equalsIgnoreCase("Yes")) {
+            addProduct(productQ, sc);
+            dequeueIncomingProduct(productLL, productQ);
+        }
+        
+        
         
 
         // Display details
-        LinkedList<Product> tempLL = new LinkedList<Product>();
-        while (productLL.peekFirst() != null) {
-            Product p = productLL.removeFirst();
-            System.out.println(p.toString() + "\n");
-            
-            tempLL.addLast(p);
-        }
-        
-        while (tempLL.peekFirst() != null) {
-            Product p = tempLL.removeFirst();
-            productLL.addFirst(p);
-        }
+        displayProduct(productLL);
         System.out.println(productCount);
         
 
-        try {
+        /*try {
             writeDataFile(productLL);
         } catch (IOException e){
             System.out.println("\nError writing data file: " + e.getMessage());
-        }
+            }*/
     }
 
-    static void addProduct(LinkedList<Product> productLL) throws Exception{
-        Scanner sc = new Scanner(System.in);
+    static void dequeueIncomingProduct(LinkedList<Product> productLL, Queue<Product> productQ){
+        while (!productQ.isEmpty()){
+            Product p = productQ.remove();
+            productLL.addLast(p);
+        }
     }
-    static int readDataFile(LinkedList<Product> productLL, int count) throws Exception{
+    static void displayProduct(LinkedList<Product> productLL){
+        System.out.println("====================================================================================================");
+        System.out.printf("%-12s | %-36s | %-15s | %-12s | %-10s\n", "Product ID", "Product Name", "Category Code", "Price (RM)", "Quantity");
+        System.out.println("====================================================================================================");
+        
+        LinkedList<Product> copyLL = copyLinkedList(productLL);
+        while (copyLL.peekFirst() != null) {
+            Product p = copyLL.removeFirst();
+            System.out.printf("%-12s | %-36s | %-15s | %-12.2f | %-10d\n", 
+                p.getProductID(), 
+                p.getProductName(), 
+                p.getCategoryCode(), 
+                p.getUnitPrice(), 
+                p.getQtyOnHand());
+        }
+        System.out.println("====================================================================================================");
+    }
+    static LinkedList<Product> copyLinkedList(LinkedList<Product> productLL) {
+        LinkedList<Product> tempLL = new LinkedList<Product>();
+        LinkedList<Product> copyLL = new LinkedList<Product>();
+        while (productLL.peekFirst() != null) {
+            Product p = productLL.removeFirst();
+            copyLL.addLast(p);
+            tempLL.addLast(p);
+        }
+        while (tempLL.peekFirst() != null) {
+            Product p = tempLL.removeFirst();
+            productLL.addLast(p);
+        }
+        return copyLL;
+    }
+    static void addProduct(Queue<Product> productQ, Scanner sc){
+        System.out.println("Type quit to quit");
+        while (true){
+            System.out.print("\nEnter product ID: ");
+            String prodID = sc.nextLine();
+            if(prodID.equalsIgnoreCase("quit")) break;
+            System.out.print("Enter product Name: ");
+            String prodName = sc.nextLine();
+            System.out.print("Enter product Category Code: ");
+            String prodCategoryCode = sc.nextLine();
+            System.out.print("Enter product Price per Unit: RM");
+            double prodUnitPrice = sc.nextDouble();
+            System.out.print("Enter product Quantity on hand: ");
+            int prodQty = sc.nextInt();
+            sc.nextLine(); // consume leftover newline
+
+            Product prod = new Product(prodID, prodName, prodCategoryCode, prodUnitPrice, prodQty);
+            productQ.add(prod);
+        }
+    }
+    static void readDataFile(LinkedList<Product> productLL) throws Exception{
         BufferedReader br = null;
         br = new BufferedReader(new FileReader("ProductList.txt"));
         String data;
         
         while ((data = br.readLine()) != null){
-            StringTokenizer st = new StringTokenizer(data, ";");
+            StringTokenizer st = new StringTokenizer(data.trim(), ";");
+            if (!st.hasMoreTokens()) continue;
 
-            String pID = st.nextToken();
-            String pName = st.nextToken();
-            String pCode = st.nextToken();
-            double pPrice = Double.parseDouble(st.nextToken());
-            int pQty = Integer.parseInt(st.nextToken());
+            String pID = st.nextToken().trim();
+            String pName = st.nextToken().trim();
+            String pCode = st.nextToken().trim();
+            double pPrice = Double.parseDouble(st.nextToken().trim());
+            int pQty = Integer.parseInt(st.nextToken().trim());
 
             Product prod = new Product(pID, pName, pCode, pPrice, pQty);
             productLL.addLast(prod);
-
-            count++;
         }
         br.close();
-        return count;
     }
     static void writeDataFile(LinkedList<Product> productLL) throws IOException{
         BufferedWriter bw = new BufferedWriter(new FileWriter("ProductList.txt"));
-        while (productLL.peekFirst() != null) {
-            Product p = productLL.removeFirst();
+        LinkedList<Product> copyLL = copyLinkedList(productLL);
+        while (copyLL.peekFirst() != null) {
+            Product p = copyLL.removeFirst();
             StringBuilder line = new StringBuilder(); // Class to split inputs
 
             line.append(p.getProductID()).append(";");
