@@ -10,13 +10,12 @@
 import java.util.*;
 import java.io.*;
 import java.text.*;
+
 public class mainProduct{
-    private static String divider = "=====================================================================================================";
     public static void main(String[] args){
         Scanner sc = new Scanner(System.in);
         LinkedList<Product> productLL = new LinkedList<Product>();
         Queue<Product> productQ = new LinkedList<Product>();
-        int productCount = 0;
 
         boolean fileExists = true;
         try {
@@ -29,14 +28,14 @@ public class mainProduct{
         }
  
         if (!fileExists) {
-            System.out.println("Creating new data file");
+            //System.out.println("Creating new data file");
             addProduct(productQ, sc);
             dequeueIncomingProduct(productLL, productQ);
-            System.out.println("Products has been inserted!");
+            //System.out.println("Products has been inserted!");
         } else {
             try {
                 readDataFile(productLL);
-                System.out.println("Succesfully read data file");
+                //System.out.println("Succesfully read data file");
             } catch (Exception e) {
                 System.out.println("Error reading data file: " + e.getMessage());
                 e.printStackTrace();
@@ -51,14 +50,30 @@ public class mainProduct{
             addProduct(productQ, sc);
             dequeueIncomingProduct(productLL, productQ);
         }
+
+        System.out.print("Remove existing product? (Yes/No): ");
+        option = sc.nextLine();
+        if(option.equalsIgnoreCase("Yes")) {
+            removeProductByID(productLL, sc);
+        }
         
+        System.out.print("Search existing product? (Yes/No): ");
+        option = sc.nextLine();
+        if(option.equalsIgnoreCase("Yes")) {
+            System.out.print("Search by productID or categoryCode?: ");
+            option = sc.nextLine();
+            if(option.equalsIgnoreCase("productid")) {
+                searchProductID(productLL, sc);
+            } else if(option.equalsIgnoreCase("categorycode")) {
+                searchCategoryCode(productLL, sc);
+            }
+        }
         
         
         
 
         // Display details
         // displayProduct(productLL);
-        System.out.println(productCount);
         displayReport(productLL);
 
         /*try {
@@ -75,9 +90,9 @@ public class mainProduct{
         }
     }
     static void displayProduct(LinkedList<Product> productLL){
-        System.out.println(divider);
+        System.out.println("=====================================================================================================");
         System.out.printf("%-12s | %-36s | %-15s | %-12s | %-10s\n", "Product ID", "Product Name", "Category Code", "Price (RM)", "Quantity");
-        System.out.println(divider);
+        System.out.println("=====================================================================================================");
         
         LinkedList<Product> copyLL = copyLinkedList(productLL);
         while (copyLL.peekFirst() != null) {
@@ -89,7 +104,7 @@ public class mainProduct{
                 p.getUnitPrice(), 
                 p.getQtyOnHand());
         }
-        System.out.println(divider);
+        System.out.println("=====================================================================================================");
     }
     static void displayReport(LinkedList<Product> productLL){
         DecimalFormat df = new DecimalFormat("#,##0.00");
@@ -99,7 +114,7 @@ public class mainProduct{
         int lowStockThreshold = 50;
         double totalInventoryValue = 0;
         
-        System.out.println("=====================================================================================================");
+        System.out.println("\n\n\n=====================================================================================================");
         System.out.printf("%-12s | %-36s | %8s | %24s | %-10s\n", "Product ID", "Product Name", "Stock", "Total Product Price (RM)", "Status");
         System.out.println("=====================================================================================================");
         
@@ -132,6 +147,121 @@ public class mainProduct{
             }
         }
     }
+    static void addProduct(Queue<Product> productQ, Scanner sc){
+        System.out.println("Type quit to quit");
+        while (true){
+            System.out.print("\nEnter product ID: ");
+            String prodID = sc.nextLine().toUpperCase();
+            if(prodID.equalsIgnoreCase("quit")) break;
+            System.out.print("Enter product Name: ");
+            String prodName = sc.nextLine();
+            System.out.print("Enter product Category Code: ");
+            String prodCategoryCode = sc.nextLine().toUpperCase();
+            System.out.print("Enter product Price per Unit: RM");
+            double prodUnitPrice = sc.nextDouble();
+            System.out.print("Enter product Quantity on hand: ");
+            int prodQty = sc.nextInt();
+            sc.nextLine(); // consume leftover newline
+            
+            Product prod = new Product(prodID, prodName, prodCategoryCode, prodUnitPrice, prodQty);
+            productQ.add(prod);
+        }
+    }
+    static void removeProductByID(LinkedList<Product> productLL, Scanner sc){
+        System.out.println("\nType quit to quit");
+        while (true){
+            if (productLL.isEmpty()) {
+                System.out.println("Inventory is empty!");
+                break;
+            }
+            System.out.print("Enter product ID to remove: ");
+            String searchID = sc.nextLine().trim();
+            
+            if(searchID.equalsIgnoreCase("quit")) break;
+            
+            LinkedList<Product> copyLL = copyLinkedList(productLL);
+            productLL.clear();
+            Product removed = null;
+            
+            while(!copyLL.isEmpty()){
+                Product p = copyLL.removeFirst();
+                if(removed == null && p.getProductID().equalsIgnoreCase(searchID)){
+                    removed = p;
+                    continue;
+                }
+                productLL.addLast(p);
+            }
+            
+            if(removed == null){
+                System.out.printf("FAILED : %-10s | Product ID not found in inventory.\n", searchID);
+                continue;
+            }
+            System.out.printf("REMOVED: %-10S | %-30s | Removed from inventory. \n",
+                removed.getProductID(),
+                removed.getProductName()
+            );
+        }
+    }
+    static void searchProductID(LinkedList<Product> productLL, Scanner sc) {
+        System.out.println("\nType quit to quit");
+        while(true){
+            System.out.print("\nEnter Product ID to search: ");
+            String searchID = sc.nextLine();
+            if(searchID.equalsIgnoreCase("quit")) break;
+    
+            LinkedList<Product> copyLL = copyLinkedList(productLL);
+            boolean found = false;
+            
+            while (!copyLL.isEmpty()) {
+                Product p = copyLL.removeFirst();
+                if (p.getProductID().equalsIgnoreCase(searchID)) {
+                    System.out.println("\nProduct Found!");
+                    System.out.println("==============================================");
+                    System.out.println(p.toString());
+                    System.out.println("==============================================");
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                System.out.println("\nProduct ID " + searchID + " not found!");
+            }
+        }
+    }
+    static void searchCategoryCode(LinkedList<Product> productLL, Scanner sc) {
+        System.out.println("\nType quit to quit");
+        while(true){
+            System.out.print("\nEnter Category Code to search: ");
+            String searchCode = sc.nextLine();
+            if(searchCode.equalsIgnoreCase("quit")) break;
+            
+            LinkedList<Product> copyLL = copyLinkedList(productLL);
+    
+            boolean found = false;
+    
+            System.out.println("\nProduct Category : " + searchCode);
+            System.out.println("=====================================================================================================");
+            System.out.printf("%-12s | %-36s | %-15s | %-12s | %-10s\n",
+                            "Product ID", "Product Name", "Category Code", "Price (RM)", "Quantity");
+            System.out.println("=====================================================================================================");
+    
+            while (!copyLL.isEmpty()) {
+                Product p = copyLL.removeFirst();
+                if (p.getCategoryCode().equalsIgnoreCase(searchCode)) {
+                    System.out.printf("%-12s | %-36s | %-15s | %-12.2f | %-10d\n",
+                        p.getProductID(),
+                        p.getProductName(),
+                        p.getCategoryCode(),
+                        p.getUnitPrice(),
+                        p.getQtyOnHand());
+                    found = true;
+                }
+            }
+            if (!found) {
+                System.out.print(" No products found in this Category" + searchCode);
+            }
+        }
+    }
     static LinkedList<Product> copyLinkedList(LinkedList<Product> productLL) {
         LinkedList<Product> tempLL = new LinkedList<Product>();
         LinkedList<Product> copyLL = new LinkedList<Product>();
@@ -145,26 +275,6 @@ public class mainProduct{
             productLL.addLast(p);
         }
         return copyLL;
-    }
-    static void addProduct(Queue<Product> productQ, Scanner sc){
-        System.out.println("Type quit to quit");
-        while (true){
-            System.out.print("\nEnter product ID: ");
-            String prodID = sc.nextLine();
-            if(prodID.equalsIgnoreCase("quit")) break;
-            System.out.print("Enter product Name: ");
-            String prodName = sc.nextLine();
-            System.out.print("Enter product Category Code: ");
-            String prodCategoryCode = sc.nextLine();
-            System.out.print("Enter product Price per Unit: RM");
-            double prodUnitPrice = sc.nextDouble();
-            System.out.print("Enter product Quantity on hand: ");
-            int prodQty = sc.nextInt();
-            sc.nextLine(); // consume leftover newline
-
-            Product prod = new Product(prodID, prodName, prodCategoryCode, prodUnitPrice, prodQty);
-            productQ.add(prod);
-        }
     }
     static void readDataFile(LinkedList<Product> productLL) throws Exception{
         BufferedReader br = null;
