@@ -25,7 +25,7 @@ public class CellanetApp{
         
         initializeInventory(productLL, productQ, sc);
         menuInterface(productLL, productQ, sc);
-        //saveInventory(productLL);
+        saveInventory(productLL);
     }
 
     // Main interfaces
@@ -66,7 +66,7 @@ public class CellanetApp{
                     break;
                 case 2:
                     addProduct(productQ, sc);
-                    dequeueIncomingProduct(productLL, productQ);
+                    dequeueIncomingProduct(productLL, productQ); 
                     break;
                 case 3:
                     removeProduct(productLL, sc);
@@ -103,6 +103,8 @@ public class CellanetApp{
     }
     
     // Data Structure Processing
+
+    //Enqueue products in queue into main product linkedList 
     static void dequeueIncomingProduct(LinkedList<Product> productLL, Queue<Product> productQ){
         while (!productQ.isEmpty()){
             Product p = productQ.remove();
@@ -134,7 +136,7 @@ public class CellanetApp{
         LinkedList<Product> copyLL = copyLinkedList(productLL);
         LinkedList<Product> lowStockLL = new LinkedList<Product>();
 
-        int lowStockThreshold = 50;
+        final int lowStockThreshold = 50;
         double totalInventoryValue = 0;
         
         System.out.println("\n" + LINE);
@@ -144,7 +146,8 @@ public class CellanetApp{
         System.out.printf("%-12s | %-36s | %8s | %22s | %-11s%n",
                     "Product ID", "Product Name", "Stock", "Total Value (RM)", "Status");
         System.out.println(THIN_LINE);
-                
+        
+           
         while (copyLL.peekFirst() != null){
             Product p = copyLL.removeFirst();
             double price = p.calcProductPrice();
@@ -157,7 +160,8 @@ public class CellanetApp{
                 p.getQtyOnHand(),
                 df.format(price),
                 status);
-            
+
+            // Group low stock products
             if (p.isLowStock(lowStockThreshold)) {
                 lowStockLL.addLast(p);
             }
@@ -166,6 +170,8 @@ public class CellanetApp{
         System.out.println(THIN_LINE);
         System.out.printf("%-62s | %22s |%n", "Total Inventory Value", "RM " + df.format(totalInventoryValue));
         System.out.println(LINE);
+
+        // Display low stock products to notify user
         if (!lowStockLL.isEmpty()) {
             System.out.printf("%nLOW-STOCK ALERT (Below %d units):%n", lowStockThreshold);
             System.out.println(THIN_LINE);
@@ -181,7 +187,7 @@ public class CellanetApp{
         System.out.println("\n" + THIN_LINE);
         System.out.println("ADD PRODUCTS (type 'quit' as Product ID to stop)");
         System.out.println(THIN_LINE);
-        
+
         while (true){
             System.out.print("\nEnter product ID: ");
             String prodID = sc.nextLine().toUpperCase();
@@ -212,28 +218,32 @@ public class CellanetApp{
         System.out.println("\n" + THIN_LINE);
         System.out.println("REMOVE PRODUCT BY ID (type 'quit' to stop)");
         System.out.println(THIN_LINE);
+    
         while(true) {
             System.out.print("\nEnter product ID to remove: ");
             String searchID = sc.nextLine().trim();
             
-            if(searchID.equalsIgnoreCase("quit")) return;
+            if(searchID.equalsIgnoreCase("quit")) return; 
 
-            Product foundProduct = searchAttribute(productLL, searchID);
+            // Searching product ID
+            Product foundProduct = searchAttribute(productLL, searchID); 
             if(foundProduct == null) {
                 System.out.println("\nProduct ID " + searchID + " not found!");
                 continue;
             }
-
+            
             // Rebuild productLL 
-            LinkedList<Product> copyLL = copyLinkedList(productLL);
+            LinkedList<Product> copyLL = copyLinkedList(productLL); 
             productLL.clear();
-
+            
+            // Removal of product node by excluding it from the rebuilt productLL
             while (!copyLL.isEmpty()) {
                 Product p = copyLL.removeFirst();
                 if (p == foundProduct) continue;
                 
                 productLL.addLast(p);
             }
+            
             System.out.printf("[REMOVED] %-10s | %-36s | Removed from inventory.%n",
                 foundProduct.getProductID(),
                 foundProduct.getProductName());
@@ -249,6 +259,7 @@ public class CellanetApp{
             String searchID = sc.nextLine();
             if(searchID.equalsIgnoreCase("quit")) return;
 
+            // Searching product ID and displaying the details
             Product foundProduct = searchAttribute(productLL, searchID);
             if (foundProduct == null) {
                 System.out.println("\nProduct ID " + searchID + " not found!");
@@ -271,7 +282,8 @@ public class CellanetApp{
             System.out.print("\nEnter category Code to search: ");
             String searchID = sc.nextLine();
             if(searchID.equalsIgnoreCase("quit")) return;
-
+            
+            // Searching category code and displaying the list details
             LinkedList<Product> foundProductList = searchAttribute(productLL, searchID, true);
             if(foundProductList.isEmpty()) {
                 System.out.printf(" No products found in category '%s'. %n", searchID);
@@ -343,28 +355,15 @@ public class CellanetApp{
     
     // Helper util methods
     static LinkedList<Product> copyLinkedList(LinkedList<Product> productLL) {
-        LinkedList<Product> tempLL = new LinkedList<Product>();
-        LinkedList<Product> copyLL = new LinkedList<Product>();
-        
-        while (productLL.peekFirst() != null) {
-            Product p = productLL.removeFirst();
-            copyLL.addLast(p);
-            tempLL.addLast(p);
-        }
-        while (tempLL.peekFirst() != null) {
-            Product p = tempLL.removeFirst();
-            productLL.addLast(p);
-        }
-        return copyLL;
+        return new LinkedList<>(productLL); // Return shallow copy of productLL
     }
     // Overload 1: Search product ID
     static Product searchAttribute(LinkedList<Product> productLL, String searchValue) {
         LinkedList<Product> copyLL = copyLinkedList(productLL);
+        
         while(!copyLL.isEmpty()) {
-            Product p = copyLL.removeFirst();
-            if (p.getProductID().equalsIgnoreCase(searchValue)){
-                return p;
-            }
+            Product result = copyLL.removeFirst();
+            if (result.getProductID().equalsIgnoreCase(searchValue)) return result;
         }
         return null;
     }
@@ -372,6 +371,7 @@ public class CellanetApp{
     static LinkedList<Product> searchAttribute(LinkedList<Product> productLL, String searchValue, boolean byCategory) {
         LinkedList<Product> copyLL = copyLinkedList(productLL);
         LinkedList<Product> resultLL = new LinkedList<Product>();
+        
         while(!copyLL.isEmpty()) {
             Product p = copyLL.removeFirst();
             if(p.getCategoryCode().equalsIgnoreCase(searchValue)){
